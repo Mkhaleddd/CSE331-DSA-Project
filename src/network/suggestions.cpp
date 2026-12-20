@@ -29,8 +29,8 @@ std::vector<int> suggestUsers(const Graph& graph, const std::string& userId) {
             continue;
         }
 
-        // Edge direction note: traverses .followers (followers-of-followers) rather than .following for team review.
-        for (int neighbor : graph.user(current).followers) {
+        // Edge direction note: traverses outgoing .following edges for 2-hop suggestions (confirm .following vs .followers with team).
+        for (int neighbor : graph.user(current).following) {
             if (neighbor < 0 || neighbor >= n || visited[neighbor]) {
                 continue;
             }
