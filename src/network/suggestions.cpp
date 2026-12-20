@@ -30,13 +30,13 @@ std::vector<int> suggestUsers(const Graph& graph, const std::string& userId) {
         }
 
         // Edge direction note: traverses outgoing .following edges for 2-hop suggestions (confirm .following vs .followers with team).
-        for (int neighbor : graph.user(current).following) {
-            if (neighbor < 0 || neighbor >= n || visited[neighbor]) {
-                continue;
-            }
-            visited[neighbor] = true;
-            if (depth == 0) {
-                bfs.push({neighbor, 1});
+for (int neighbor : graph.user(current).following) {
+                if (neighbor < 0 || neighbor >= n || visited[neighbor]) {
+                    continue;
+                }
+                visited[neighbor] = true;
+                if (depth == 0) {
+                    bfs.push({neighbor, 1});
             } else {
                 suggestions.push_back(neighbor);
             }
