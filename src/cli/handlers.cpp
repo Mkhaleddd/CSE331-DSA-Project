@@ -1,8 +1,10 @@
 #include "handlers.hpp"
 #include "file_io.hpp"
 #include "../xml/xml_checker.h"
+#include "../xml/xml_to_json.h"
 #include "../network/graph.h"
 #include "../network/relations.h"
+#include "../network/suggestions.h"
 #include "../network/graph_visualizer.hpp"
 #include <iostream>
 #include <stdexcept>
@@ -143,6 +145,33 @@ static int handleMutual(const Arguments& args) {
     return 0;
 }
 
+static int handleJson(const Arguments& args) {
+
+    string xml = io::readFile(args.inputFile);
+
+    if (!checkXml(xml).valid())
+        throw runtime_error("Invalid XML. Run verify first.");
+
+    io::writeFile(args.outputFile, xmlToJson(xml));
+
+    return 0;
+}
+
+static int handleSuggest(const Arguments& args) {
+
+    Graph graph = loadGraph(args.inputFile);
+
+    vector<int> suggested = suggestUsers(graph, args.userId);
+
+    if (suggested.empty())
+        cout << "No users found\n";
+
+    for (int index : suggested)
+        printUser(graph, index);
+
+    return 0;
+}
+
 static int notConnected(const Arguments& args) {
     cerr << "Operation not connected yet: " << args.command << '\n';
     return 1;
@@ -158,11 +187,11 @@ HandlerRegistry registerHandlers() {
         {"mutual", handleMutual},
 
         {"format", notConnected},
-        {"json", notConnected},
+        {"json", handleJson},
         {"mini", notConnected},
         {"compress", notConnected},
         {"decompress", notConnected},
-        {"suggest", notConnected},
+        {"suggest", handleSuggest},
         {"search", notConnected}
     };
 }
